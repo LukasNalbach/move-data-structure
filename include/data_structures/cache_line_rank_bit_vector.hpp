@@ -43,13 +43,13 @@
 #include <rlbwt/bits.hpp>
 
 /**
- * @brief bit vector with rank, stored in lines of one cache line (64 bytes) each: the first word of a line stores
+ * @brief bit vector with rank, stored in lines of 64 bytes (data_line_bytes) each: the first word of a line stores
  *        the number of set bits before the line (written by the caller with set_line_rank), the other seven words
  *        store 448 bits of the bit vector
  */
 class cache_line_rank_bit_vector {
 public:
-    static constexpr uint64_t words_per_line = cache_aligned_no_init_allocator<uint64_t>::alignment / sizeof(uint64_t); // number of 64-bit words per line
+    static constexpr uint64_t words_per_line = data_line_bytes / sizeof(uint64_t); // number of 64-bit words per line
     static constexpr uint64_t bits_per_line = 64 * (words_per_line - 1); // number of bits of the bit vector per line
 
 protected:

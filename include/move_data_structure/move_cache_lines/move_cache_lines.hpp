@@ -48,7 +48,7 @@
 
 
 /**
- * @brief stores the intervals of a move data structure in lines of one cache line (64 bytes) each
+ * @brief stores the intervals of a move data structure in lines of 64 bytes (data_line_bytes) each
  *
  * Bit j of a line is bit j mod 64 of its word j / 64. Each line starts with a header that contains the line
  * start, i.e., the starting position of the first interval of the line, in its lowest omega_line_start bits.
@@ -67,7 +67,7 @@ class move_cache_lines {
 public:
     // ############################# TYPES AND PARAMETERS #############################
 
-    static constexpr uint64_t words_per_line = cache_aligned_no_init_allocator<uint64_t>::alignment / sizeof(uint64_t); // number of 64-bit words per line
+    static constexpr uint64_t words_per_line = data_line_bytes / sizeof(uint64_t); // number of 64-bit words per line
     static constexpr uint64_t bits_per_line = 64 * words_per_line;
     static constexpr uint64_t max_records_per_line = 16; // maximum number of intervals per line
     static constexpr uint8_t max_extra_rows = 5; // maximum number of extra rows
