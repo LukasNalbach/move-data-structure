@@ -574,6 +574,26 @@ public:
     inline void move_offset(uint64_t& o, uint64_t& x) const requires(enc == ELIAS_FANO);
 
     /**
+     * @brief first part of a move query on (interval, offset)-pairs (see move_offset): changes (o, x) to (o', x') with
+     *        p(x') + o' = f_I(p(x) + o), where o' can be at least len(x'), and fetches the data that finish_move and
+     *        finish_move_offset read into the cache; other queries can be performed before one of them
+     * @param o [0..len(x)-1] offset within the x-th input interval
+     * @param x [0..k'-1] input interval index
+     */
+    inline void start_move(uint64_t& o, uint64_t& x) const requires(enc == ELIAS_FANO);
+
+    /**
+     * @brief second part of a move query on (interval, offset)-pairs: changes (o, x) such that o < len(x)
+     * @param o offset from p(x) (see start_move)
+     * @param x [0..k'-1] input interval index
+     * @return the position p(x) + o
+     */
+    inline uint64_t finish_move(uint64_t& o, uint64_t& x) const requires(enc == ELIAS_FANO);
+
+    // second part of a move query like finish_move, without the position: changes (o, x) such that o < len(x)
+    inline void finish_move_offset(uint64_t& o, uint64_t& x) const requires(enc == ELIAS_FANO) { advance_to_interval(o, x); }
+
+    /**
      * @brief returns the index of the output interval containing position i; scans the output intervals
      *        starting at the header value of the line of x (the output interval containing the line start)
      * @param i [0..n-1] a position in the x-th input interval

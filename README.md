@@ -105,6 +105,13 @@ int main()
     mds_ef.move_offset(o, x);
     std::cout << mds_ef.pos(x, o) << "," << x << std::endl; // 3,3
 
+    // the two parts of a move query: start_move fetches the data that finish_move reads
+    // into the cache, and other move queries can be performed in between
+    o = 1;
+    x = 5;
+    mds_ef.start_move(o, x);
+    std::cout << mds_ef.finish_move(o, x) << "," << x << std::endl; // 3,3
+
     // BI: move queries on the inverse function with the index y of the output
     // interval of a position
     move_data_structure<CACHE_LINES, BI> mds_bi(make_mds_pairs(pairs, 8), 8,

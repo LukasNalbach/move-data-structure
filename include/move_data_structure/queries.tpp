@@ -132,6 +132,24 @@ inline void move_data_structure<enc, mode>::move_offset(uint64_t& o, uint64_t& x
 }
 
 template <move_pos_encoding_t enc, move_mode_t mode>
+inline void move_data_structure<enc, mode>::start_move(uint64_t& o, uint64_t& x) const requires(enc == ELIAS_FANO)
+{
+    // read idx(x) and offs(x) with one access
+    auto [idx_x, offs_x] = D_rows.template get_multiple<2, 1, uint64_t>(x);
+    o += offs_x;
+    x = idx_x;
+    D_rows.prefetch(x);
+    __builtin_prefetch(D_high.line(x));
+}
+
+template <move_pos_encoding_t enc, move_mode_t mode>
+inline uint64_t move_data_structure<enc, mode>::finish_move(uint64_t& o, uint64_t& x) const requires(enc == ELIAS_FANO)
+{
+    const uint64_t low_x = advance_to_interval(o, x);
+    return ((D_high.rank(x) << omega_offs) | low_x) + o;
+}
+
+template <move_pos_encoding_t enc, move_mode_t mode>
 inline typename move_data_structure<enc, mode>::query_pair_t move_data_structure<enc, mode>::interval_and_offset(uint64_t i) const
 {
     uint64_t x = bin_search_max_leq(i, uint64_t(0), k_ - 1, [&](uint64_t y) { return p(y); });

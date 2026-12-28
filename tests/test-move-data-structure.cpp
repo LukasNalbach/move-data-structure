@@ -241,8 +241,8 @@ static void verify_mds_structure(random_mds_instance& r)
     }
 }
 
-// checks move() of both encodings and move_offset() and distance() of ELIAS_FANO against the interval sequence at about
-// num_move_queries positions
+// checks move() of both encodings and move_offset(), start_move() with finish_move() or finish_move_offset(), and distance() of
+// ELIAS_FANO against the interval sequence at about num_move_queries positions
 static void verify_mds_move(random_mds_instance& r)
 {
     move_data_structure<CACHE_LINES, UNI>& mds = r.mds_pos;
@@ -288,6 +288,15 @@ static void verify_mds_move(random_mds_instance& r)
         EXPECT_EQ(out_pos, pair_ref.first);
         EXPECT_TRUE(offset < mds_ef.len(x));
         EXPECT_EQ(x, pair_pos.second);
+
+        // the two parts of a move query yield the same pair
+        auto [x_split, offset_split] = mds_ef.interval_and_offset(i);
+        mds_ef.start_move(offset_split, x_split);
+        uint64_t x_without_pos = x_split, offset_without_pos = offset_split;
+        EXPECT_EQ(mds_ef.finish_move(offset_split, x_split), pair_ref.first);
+        mds_ef.finish_move_offset(offset_without_pos, x_without_pos);
+        EXPECT_EQ(std::pair(x_split, offset_split), std::pair(x, offset));
+        EXPECT_EQ(std::pair(x_without_pos, offset_without_pos), std::pair(x, offset));
 
         // the distance between the pairs of i and of the next query position (or of n - 1)
         const uint64_t j = q + 1 < query_positions.size() ? query_positions[q + 1] : input_size - 1;
