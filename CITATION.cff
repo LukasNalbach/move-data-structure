@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the following paper, which describes the balancing algorithm."
+type: software
+title: "move-data-structure"
+abstract: "A parallel C++ implementation of the move data structure, which answers move queries in constant time."
+authors:
+  - family-names: Nalbach
+    given-names: Lukas
+    orcid: https://orcid.org/0009-0002-2839-2969
+    affiliation: TU Dortmund University
+repository-code: https://github.com/LukasNalbach/move-data-structure
+license: MIT
+keywords:
+  - move data structure
+  - r-index
+  - Burrows-Wheeler transform
+preferred-citation:
+  type: conference-paper
+  title: "Move-r: Optimizing the r-index"
+  authors:
+    - family-names: Bertram
+      given-names: Nico
+    - family-names: Fischer
+      given-names: Johannes
+    - family-names: Nalbach
+      given-names: Lukas
+      orcid: https://orcid.org/0009-0002-2839-2969
+  year: 2024
+  collection-type: proceedings
+  collection-title: "22nd International Symposium on Experimental Algorithms (SEA 2024)"
+  volume: 301
+  start: "1:1"
+  end: "1:19"
+  publisher:
+    name: Schloss Dagstuhl – Leibniz-Zentrum für Informatik
+  doi: 10.4230/LIPIcs.SEA.2024.1
