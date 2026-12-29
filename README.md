@@ -1,14 +1,17 @@
 # move-data-structure
 
-This repository contains a C++ implementation of the move data structure [1] with the balancing of [2]. It stores a
-disjoint interval sequence of [0, n); a move query is answered in O(1) time.
+This repository contains a C++ implementation of the move data structure [1] with the balancing of [2]. The move data
+structure stores a function on the positions [0, n) that maps whole intervals of positions to other intervals (a
+disjoint interval sequence). A move query computes the image of a position in O(1) time.
 
-- `move_data_structure<enc, mode>` is built in parallel from the pairs of the interval sequence. A move query returns,
-  for a position and the index of its input interval, the image of the position and the index of the input interval
-  containing the image.
-- `enc` is `CACHE_LINES` (default) or `ELIAS_FANO` (Elias-Fano coded starting positions, smaller).
-- `mode` is `UNI` (default) or `BI` (also move queries on the inverse function, only with `CACHE_LINES`).
-- Up to 5 extra rows with one value of a given bit width per input interval can be stored.
+- `move_data_structure<enc, mode>` is built in parallel from the pairs of the interval sequence.
+- A move query takes a position and the index of the input interval that contains it. It returns the image of the
+  position and the index of the input interval that contains the image.
+- `enc` is the encoding of the intervals. It is `CACHE_LINES` (default) or `ELIAS_FANO`. `ELIAS_FANO` stores the
+  starting positions Elias-Fano coded and is smaller.
+- `mode` is `UNI` (default) or `BI`. `BI` also supports move queries on the inverse function and can only be used with
+  `CACHE_LINES`.
+- The data structure can store up to 5 extra rows. A row contains one value of a given bit width per input interval.
 
 ## Build
 
@@ -21,9 +24,10 @@ cmake -B build
 cmake --build build -j
 ```
 
-`cmake` downloads the submodule [string-utils](https://github.com/LukasNalbach/string-utils). The tests are built in
-`build/tests/` if `MOVE_DATA_STRUCTURE_BUILD_TESTS` is switched on (`OFF` by default). The general
-options and environment variables (`MOVE_DATA_STRUCTURE_MARCH_NATIVE`, ...) are described in string-utils.
+`cmake` downloads the submodule [string-utils](https://github.com/LukasNalbach/string-utils). Its
+[README](https://github.com/LukasNalbach/string-utils#options-and-environment-variables) describes the general options
+and environment variables, e.g. `MOVE_DATA_STRUCTURE_MARCH_NATIVE`. The tests are written to `build/tests/` if
+`MOVE_DATA_STRUCTURE_BUILD_TESTS` is switched on (default: `OFF`).
 
 ## C++ usage
 
@@ -34,8 +38,11 @@ add_subdirectory(move-data-structure/ EXCLUDE_FROM_ALL)
 target_link_libraries(<target> PRIVATE move_data_structure)
 ```
 
-The construction parameters (`mds_params`) are the number of threads, the balancing parameter `a` (default 8, at
-least 2) and whether to log the construction.
+The construction parameters (`mds_params`) are:
+
+- the number of threads
+- the balancing parameter `a` (at least 2, default: 8)
+- whether the construction is logged
 
 ### Building from pairs and move queries
 
@@ -166,9 +173,12 @@ cmake --build build
 build/tests/test-move-data-structure
 ```
 
-The tests check random inputs for at most `MOVE_DATA_STRUCTURE_TEST_SECONDS` seconds (default 10) or
-`MOVE_DATA_STRUCTURE_TEST_ITERATIONS` inputs (default 1000) per function. A failed test prints its seed; with
-`MOVE_DATA_STRUCTURE_TEST_SEED=<seed>`, the test is repeated with the same inputs.
+The tests check the functions with random inputs. These environment variables control them:
+
+- `MOVE_DATA_STRUCTURE_TEST_SECONDS`: the maximum time per function in seconds (default: 10)
+- `MOVE_DATA_STRUCTURE_TEST_ITERATIONS`: the maximum number of inputs per function (default: 1000)
+- `MOVE_DATA_STRUCTURE_TEST_SEED`: the seed of the inputs. A failed test prints its seed; run the test with this seed to
+  repeat its inputs.
 
 ## References
 
